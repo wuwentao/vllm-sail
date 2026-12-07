@@ -42,6 +42,14 @@ VERIFIED_PIN = (REPO_ROOT / ".github" / "vllm-main-verified.commit").read_text()
 RELEASE_TAG = (REPO_ROOT / ".github" / "vllm-release-tag.commit").read_text().strip()
 
 
+@pytest.fixture(autouse=True)
+def isolated_source_environment():
+    """合成仓库检查只使用自身源码，不继承外层 source gate 的路径。"""
+    with pytest.MonkeyPatch.context() as isolated:
+        isolated.delenv("VLLM_SOURCE_ROOT", raising=False)
+        yield
+
+
 @pytest.fixture
 def compat_mod(monkeypatch: pytest.MonkeyPatch, caplog):
     if "vllm" not in sys.modules:
